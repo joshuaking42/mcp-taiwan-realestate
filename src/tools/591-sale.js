@@ -298,10 +298,13 @@ export async function get591SaleExtractScript(args) {
         type: args.type,
         script: script.trim(),
         usage: needsScreenshot 
-          ? '1. 先用 browser_take_screenshot 截圖看價格（591 用防爬技術，總價/坪數只能從截圖看）\n2. 再用 browser_evaluate 執行此腳本取得物件連結和房型'
+          ? '1. 先用 browser_take_screenshot 截圖看價格（591 用防爬技術，總價/坪數只能從截圖看）\n2. 再用 browser_evaluate 執行此腳本取得物件連結和房型\n3. 如果有分頁或更多物件，必須滾動/翻頁讀取全部'
           : '用 browser_evaluate 執行此腳本',
         note: needsScreenshot 
           ? '591 社區在售頁面的總價和坪數用 canvas 防爬，程式無法讀取，必須截圖' 
+          : null,
+        important: needsScreenshot
+          ? '【重要】必須完整讀取所有物件，不可遺漏。如果頁面有滾動或分頁，要全部讀完才能回報結果。'
           : null
       }, null, 2)
     }]
