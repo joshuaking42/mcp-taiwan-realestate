@@ -19,7 +19,8 @@ import {
 // Import tool implementations
 import { build591SearchUrl, get591ExtractScript, list591Codes, tools591 } from './tools/591-rent.js';
 import { build591SaleUrl, build591CommunityUrl, get591SaleExtractScript, toolsSale } from './tools/591-sale.js';
-import { downloadRealPrice, listRealPricePeriods, parseRealPriceCsv, toolsRealPrice } from './tools/real-price.js';
+import { build591NewhouseUrl, get591NewhouseExtractScript, toolsNewhouse } from './tools/591-newhouse.js';
+import { downloadRealPrice, listRealPricePeriods, parseRealPriceCsv, downloadPresaleProjects, toolsRealPrice } from './tools/real-price.js';
 
 // Create server instance
 const server = new Server(
@@ -40,6 +41,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       ...tools591,
       ...toolsSale,
+      ...toolsNewhouse,
       ...toolsRealPrice,
     ],
   };
@@ -67,7 +69,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       case 'get_591_sale_extract_script':
         return await get591SaleExtractScript(args);
       
+      // 591 新建案
+      case 'build_591_newhouse_url':
+        return await build591NewhouseUrl(args);
+      case 'get_591_newhouse_extract_script':
+        return await get591NewhouseExtractScript(args);
+      
       // 內政部實價登錄
+      case 'download_presale_projects':
+        return await downloadPresaleProjects(args);
       case 'download_real_price':
         return await downloadRealPrice(args);
       case 'list_real_price_periods':

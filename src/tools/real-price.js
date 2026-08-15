@@ -30,6 +30,30 @@ export const TRANSACTION_TYPES = {
 // Tool definitions
 export const toolsRealPrice = [
   {
+    name: 'download_presale_projects',
+    description: '下載內政部預售屋備查建案資料（建案名稱、地址、建設公司等）',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        county: {
+          type: 'string',
+          enum: Object.keys(COUNTY_CODES),
+          description: '縣市代碼。A=臺北市, B=臺中市, F=新北市, H=桃園市 等。若不指定則下載全國'
+        },
+        format: {
+          type: 'string',
+          enum: ['csv', 'xls'],
+          description: '下載格式 (預設 csv)',
+          default: 'csv'
+        },
+        save_path: {
+          type: 'string',
+          description: '儲存路徑。若不指定則存到系統下載資料夾'
+        }
+      }
+    }
+  },
+  {
     name: 'download_real_price',
     description: '下載內政部實價登錄 Open Data 資料。支援本期和歷史資料，可選擇縣市和交易類型。',
     inputSchema: {
@@ -142,6 +166,75 @@ export const toolsRealPrice = [
     }
   }
 ];
+
+/**
+ * 下載預售備查建案資料
+ */
+export async function downloadPresaleProjects(args) {
+  const { county, format = 'csv', save_path } = args;
+  
+  // 預售備查建案下載 URL
+  // 格式: /Download?type=zip&PayType=saleremark&fileName=lvr_buildcase (全國)
+  // 或: /Download?PayType=saleremark&fileName=A_lvr_buildcase.csv (單縣市)
+  let url, fileName;
+  
+  if (county) {
+    fileName = `${county}_lvr_buildcase.${format}`;
+    url = `https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=${fileName}`;
+  } else {
+    fileName = `lvr_buildcase_all.zip`;
+    url = `https://plvr.land.moi.gov.tw/Download?type=zip&PayType=saleremark&fileName=lvr_buildcase`;
+  }
+  
+  const downloadPath = save_path || path.join(os.homedir(), 'Downloads', fileName);
+  
+  try {
+    const response = await fetch(url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      }
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    const fileStream = createWriteStream(downloadPath);
+    await pipeline(response.body, fileStream);
+    
+    const { stat } = await import('fs/promises');
+    const fileInfo = await stat(downloadPath);
+    const fileSizeMB = (fileInfo.size / (1024 * 1024)).toFixed(2);
+    
+    return {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          success: true,
+          county: county ? COUNTY_CODES[county] : '全國',
+          format: county ? format.toUpperCase() : 'ZIP',
+          file_path: downloadPath,
+          file_size: `${fileSizeMB} MB`,
+          description: '預售屋備查建案資料（包含建案名稱、地址、建設公司、銷售狀態等）',
+          note: county ? '' : '全國資料為 ZIP 壓縮檔，需解壓縮後使用'
+        }, null, 2)
+      }]
+    };
+    
+  } catch (error) {
+    return {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          success: false,
+          error: error.message,
+          url: url
+        }, null, 2)
+      }],
+      isError: true
+    };
+  }
+}
 
 /**
  * 建構下載 URL
