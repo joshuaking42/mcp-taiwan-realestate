@@ -1,0 +1,37 @@
+{
+  "name": "mcp-taiwan-realestate",
+  "version": "1.0.0",
+  "description": "MCP Server for Taiwan real estate data (591 rent + MOI real price registration)",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test src/**/*.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "mcp",
+    "taiwan",
+    "real-estate",
+    "591",
+    "rent",
+    "property"
+  ],
+  "author": "Joshua",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "xlsx": "^0.18.5",
+    "csv-parse": "^5.5.0",
+    "node-fetch": "^3.3.0",
+    "adm-zip": "^0.5.10"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

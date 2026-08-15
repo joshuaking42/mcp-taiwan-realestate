@@ -1,0 +1,165 @@
+# MCP Taiwan Real Estate (台灣不動產 MCP Server)
+
+為 Claude Desktop 設計的台灣不動產資料抓取 MCP Server，包含 **591 租屋網** 和 **內政部實價登錄** 兩大資料來源。
+
+## 🎯 功能特色
+
+- **591 租屋網**：自動組建搜尋 URL + 提供資料擷取腳本
+- **內政部實價登錄**：直接下載政府 Open Data CSV 並解析
+- **省 Token**：複雜邏輯在 MCP 處理，Claude 只需呼叫工具
+- **Sonnet Low 就夠用**：不需要 Opus，省錢又快
+
+---
+
+## 🚀 安裝教學
+
+### Step 1: 下載專案
+
+```bash
+git clone https://github.com/yourusername/mcp-taiwan-realestate.git
+cd mcp-taiwan-realestate
+npm install
+```
+
+### Step 2: 找到 Claude Desktop 設定檔位置
+
+**方法 A：從 Claude Desktop 找**
+1. 打開 Claude Desktop
+2. 點左下角 Settings（齒輪圖示）
+3. 點 **Developer**
+4. 點 **Edit Config** — 會用記事本打開設定檔
+
+**方法 B：手動找路徑**
+
+| 安裝方式 | 設定檔路徑 |
+|---------|-----------|
+| **Microsoft Store 版** | `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude\claude_desktop_config.json` |
+| **官網下載版** | `%APPDATA%\Claude\claude_desktop_config.json` |
+
+> 💡 按 `Win + R`，貼上路徑，按 Enter 即可開啟資料夾
+
+### Step 3: 編輯設定檔
+
+用記事本打開 `claude_desktop_config.json`，貼上以下內容：
+
+```json
+{
+  "mcpServers": {
+    "taiwan-realestate": {
+      "command": "node",
+      "args": ["C:/Users/你的使用者名稱/projects/mcp-taiwan-realestate/src/index.js"]
+    }
+  }
+}
+```
+
+⚠️ **記得把路徑改成你的實際路徑！**
+
+### Step 4: 重啟 Claude Desktop
+
+1. 完全關閉 Claude Desktop（檢查系統列也沒有）
+2. 重新打開 Claude Desktop
+3. 到 Settings → Developer，應該會看到 **taiwan-realestate** server
+
+### Step 5: 測試
+
+開新對話，輸入：
+```
+列出 591 租屋的縣市代碼
+```
+
+如果有回傳代碼列表，就成功了！🎉
+
+---
+
+## 📚 可用工具
+
+### 591 租屋網
+
+| Tool | 說明 |
+|------|------|
+| `build_591_search_url` | 組建搜尋 URL（之後用瀏覽器開啟） |
+| `get_591_extract_script` | 取得資料擷取 JavaScript 腳本 |
+| `list_591_codes` | 列出縣市/鄉鎮區/類型代碼 |
+
+### 內政部實價登錄
+
+| Tool | 說明 |
+|------|------|
+| `download_real_price` | 下載實價登錄 CSV |
+| `list_real_price_periods` | 列出可下載的期間（101年至今） |
+| `parse_real_price_csv` | 解析 CSV 並篩選資料 |
+
+---
+
+## 💡 使用範例
+
+### 搜尋 591 租屋
+```
+幫我搜尋 591 租屋：台北市大安區的獨立套房，租金 15000-25000 元，然後用瀏覽器去抓取搜尋結果
+```
+
+### 下載實價登錄
+```
+下載台北市最新的實價登錄資料（不動產買賣）
+```
+
+### 解析實價登錄
+```
+解析 C:/Users/xxx/Downloads/A_lvr_land_A.csv，只看大安區的資料，依單價排序
+```
+
+---
+
+## 🗺️ 常用代碼對照表
+
+### 縣市代碼
+| 代碼 | 縣市 | 代碼 | 縣市 |
+|-----|------|-----|------|
+| 1 | 臺北市 | 9 | 臺中市 |
+| 3 | 新北市 | 15 | 臺南市 |
+| 7 | 桃園市 | 17 | 高雄市 |
+
+### 台北市區域代碼
+| 代碼 | 區域 | 代碼 | 區域 |
+|-----|------|-----|------|
+| 1 | 中正區 | 7 | 信義區 |
+| 2 | 大同區 | 8 | 士林區 |
+| 3 | 中山區 | 9 | 北投區 |
+| 4 | 松山區 | 10 | 內湖區 |
+| 5 | 大安區 | 11 | 南港區 |
+| 6 | 萬華區 | 12 | 文山區 |
+
+### 租屋類型代碼
+| 代碼 | 類型 |
+|-----|------|
+| 1 | 整層住家 |
+| 2 | 獨立套房 |
+| 3 | 分租套房 |
+| 4 | 雅房 |
+
+---
+
+## ❓ 常見問題
+
+### Q: Claude Desktop 沒有顯示 MCP server？
+A: 確認：
+1. 設定檔路徑正確（Microsoft Store 版和官網版路徑不同）
+2. JSON 格式正確（沒有多餘的逗號）
+3. 有完全重啟 Claude Desktop
+
+### Q: 可以用 Haiku 嗎？
+A: 建議用 **Sonnet Low**，便宜又穩定。Haiku 可能會搞錯參數。
+
+### Q: 591 會不會被擋？
+A: MCP 只是組 URL，實際瀏覽是用 Claude 的內建瀏覽器，正常使用不會被擋。
+
+---
+
+## 📝 授權
+
+MIT License
+
+---
+
+Made with ❤️ for Taiwan Real Estate Research
