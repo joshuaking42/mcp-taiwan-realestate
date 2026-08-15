@@ -245,53 +245,34 @@ const COMMUNITY_DETAIL_SCRIPT = `
     if (!idMatch || seen.has(idMatch[1])) return;
     seen.add(idMatch[1]);
     
-    const card = link.closest('[class*="item"], [class*="card"], div') || link;
+    const card = link.closest('[class*="item"], [class*="card"], li') || link;
     const text = card.textContent || '';
     
-    const priceMatch = text.match(/([\\d,]+)\\s*萬/);
-    const areaMatch = text.match(/([\\d.]+)\\s*坪/);
-    const layoutMatch = text.match(/(\\d房\\d?廳?\\d?衛?)/);
+    // 注意：591 用 <wc-obfuscate-price> 防爬，總價和坪數可能抓不到
+    // 但單價（萬/坪）是純文字可以抓
+    const unitPriceMatch = text.match(/([\\d.]+)萬\\/坪/);
+    const layoutMatch = text.match(/(\\d房\\d?廳?)/);
+    const title = card.querySelector('h3')?.textContent?.trim() || '';
+    const agent = text.match(/仲介([\\u4e00-\\u9fa5]+)/)?.[1] || '';
+    const views = text.match(/(\\d+)人瀏覽/)?.[1] || '';
     
     listings.push({
       id: idMatch[1],
-      price: priceMatch ? parseInt(priceMatch[1].replace(/,/g, '')) : 0,
-      area: areaMatch ? parseFloat(areaMatch[1]) : 0,
+      title,
       layout: layoutMatch ? layoutMatch[1] : '',
-      url: href
+      unitPrice: unitPriceMatch ? unitPriceMatch[1] + '萬/坪' : '需看截圖',
+      agent,
+      views,
+      url: href.startsWith('http') ? href : 'https:' + href
     });
   });
   
-  // 去重複（相同 id 或相同 price+area+layout）
-  const unique = [];
-  const keySet = new Set();
-  listings.forEach(item => {
-    const key = item.id + '|' + item.price + '|' + item.area + '|' + item.layout;
-    if (!keySet.has(key) && item.price > 0) {
-      keySet.add(key);
-      unique.push(item);
-    }
-  });
-  
-  // 按房型分組統計
-  const byLayout = {};
-  unique.forEach(item => {
-    const layout = item.layout || '未標示';
-    if (!byLayout[layout]) byLayout[layout] = { count: 0, minPrice: Infinity, maxPrice: 0, items: [] };
-    byLayout[layout].count++;
-    byLayout[layout].minPrice = Math.min(byLayout[layout].minPrice, item.price);
-    byLayout[layout].maxPrice = Math.max(byLayout[layout].maxPrice, item.price);
-    byLayout[layout].items.push(item);
-  });
-  
-  // 轉換格式
-  const summary = Object.entries(byLayout).map(([layout, data]) => ({
-    layout,
-    count: data.count,
-    priceRange: data.minPrice + '-' + data.maxPrice + '萬',
-    avgPrice: Math.round(data.items.reduce((s,i) => s+i.price, 0) / data.count)
-  }));
-  
-  return { community, totalListings: unique.length, byLayout: summary, listings: unique };
+  return { 
+    community, 
+    totalListings: listings.length, 
+    listings,
+    note: '總價和坪數被 591 防爬保護，需用截圖查看'
+  };
 })()
 `;
 
@@ -307,13 +288,21 @@ export async function get591SaleExtractScript(args) {
   
   const script = scripts[args.type] || SALE_LIST_SCRIPT;
   
+  // 社區詳情頁面需要截圖才能看到價格
+  const needsScreenshot = args.type === 'community_detail';
+  
   return {
     content: [{
       type: 'text',
       text: JSON.stringify({
         type: args.type,
         script: script.trim(),
-        usage: '用 browser_evaluate 執行此腳本'
+        usage: needsScreenshot 
+          ? '1. 先用 browser_take_screenshot 截圖看價格（591 用防爬技術，總價/坪數只能從截圖看）\n2. 再用 browser_evaluate 執行此腳本取得物件連結和房型'
+          : '用 browser_evaluate 執行此腳本',
+        note: needsScreenshot 
+          ? '591 社區在售頁面的總價和坪數用 canvas 防爬，程式無法讀取，必須截圖' 
+          : null
       }, null, 2)
     }]
   };
