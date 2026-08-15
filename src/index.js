@@ -18,6 +18,7 @@ import {
 
 // Import tool implementations
 import { build591SearchUrl, get591ExtractScript, list591Codes, tools591 } from './tools/591-rent.js';
+import { build591SaleUrl, build591CommunityUrl, get591SaleExtractScript, toolsSale } from './tools/591-sale.js';
 import { downloadRealPrice, listRealPricePeriods, parseRealPriceCsv, toolsRealPrice } from './tools/real-price.js';
 
 // Create server instance
@@ -38,6 +39,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   return {
     tools: [
       ...tools591,
+      ...toolsSale,
       ...toolsRealPrice,
     ],
   };
@@ -56,6 +58,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return await get591ExtractScript(args);
       case 'list_591_codes':
         return await list591Codes(args);
+      
+      // 591 售屋網 + 社區找房
+      case 'build_591_sale_url':
+        return await build591SaleUrl(args);
+      case 'build_591_community_url':
+        return await build591CommunityUrl(args);
+      case 'get_591_sale_extract_script':
+        return await get591SaleExtractScript(args);
       
       // 內政部實價登錄
       case 'download_real_price':
