@@ -13,6 +13,10 @@
 - **省 Token**：複雜邏輯在 MCP 處理，Claude 只需呼叫工具
 - **Sonnet Low 就夠用**：不需要 Opus，省錢又快
 
+[![tests](https://github.com/joshuaking42/mcp-taiwan-realestate/actions/workflows/tests.yml/badge.svg)](https://github.com/joshuaking42/mcp-taiwan-realestate/actions/workflows/tests.yml)
+
+> **資料來源與使用規範**：內政部實價登錄與預售備查是政府開放資料。591 的部分不會在伺服器端爬網站：工具只組出搜尋網址和擷取腳本，由使用者自己的瀏覽器開頁面、執行腳本。請遵守 591 的服務條款，只做個人查詢，不要大量抓取或轉售資料。
+
 ---
 
 ## 🚀 安裝教學
@@ -20,7 +24,7 @@
 ### Step 1: 下載專案
 
 ```bash
-git clone https://github.com/yourusername/mcp-taiwan-realestate.git
+git clone https://github.com/joshuaking42/mcp-taiwan-realestate.git
 cd mcp-taiwan-realestate
 npm install
 ```
