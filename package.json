@@ -22,14 +22,12 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "xlsx": "^0.18.5",
-    "csv-parse": "^5.5.0",
-    "node-fetch": "^3.3.0",
-    "adm-zip": "^0.5.10"
+    "csv-parse": "^7.0.3",
+    "node-fetch": "^3.3.0"
   },
   "devDependencies": {
-    "typescript": "^5.0.0",
-    "@types/node": "^20.0.0"
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
   },
   "engines": {
     "node": ">=18.0.0"
